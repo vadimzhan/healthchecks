@@ -1,0 +1,134 @@
+{
+  "$defs": {
+    "PermanentFailure": {
+      "properties": {
+        "status": {
+          "title": "Status",
+          "type": "integer"
+        },
+        "body": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Body"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "PermanentFailure",
+      "type": "object"
+    },
+    "Request": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "enum": [
+            "get",
+            "post",
+            "put"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "url": {
+          "pattern": "^https?://",
+          "title": "Url",
+          "type": "string"
+        },
+        "headers": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Headers",
+          "type": "object"
+        },
+        "body": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Body"
+        }
+      },
+      "required": [
+        "method",
+        "url",
+        "headers",
+        "body"
+      ],
+      "title": "Request",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "type": {
+      "const": "alert.delivery.requested.v1",
+      "title": "Type",
+      "type": "string"
+    },
+    "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+    },
+    "kind": {
+      "title": "Kind",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "up",
+        "down"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "ordering_key": {
+      "title": "Ordering Key",
+      "type": "string"
+    },
+    "sequence": {
+      "title": "Sequence",
+      "type": "integer"
+    },
+    "callback_url": {
+      "pattern": "^https?://",
+      "title": "Callback Url",
+      "type": "string"
+    },
+    "request": {
+      "$ref": "#/$defs/Request"
+    },
+    "permanent_failures": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/PermanentFailure"
+      },
+      "title": "Permanent Failures",
+      "type": "array"
+    }
+  },
+  "required": [
+    "type",
+    "id",
+    "kind",
+    "status",
+    "ordering_key",
+    "sequence",
+    "callback_url",
+    "request"
+  ],
+  "title": "DeliveryRequested",
+  "type": "object"
+}
