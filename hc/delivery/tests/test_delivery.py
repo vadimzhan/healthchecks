@@ -212,6 +212,19 @@ class RelayTestCase(DeliveryTestCase):
         call_command("outboxstatus", stdout=stdout)
         self.assertEqual(json.loads(stdout.getvalue())["waiting"], 1)
 
+    @patch("hc.delivery.outbox.urllib.request.urlopen")
+    def test_relay_command_works(self, urlopen: Mock) -> None:
+        stdout = StringIO()
+        urlopen.side_effect = OSError("refused")
+        call_command("relayalerts", "--once", stdout=stdout)
+        self.assertIn("not reachable", stdout.getvalue())
+
+        urlopen.side_effect = None
+        urlopen.return_value.__enter__.return_value.status = 202
+        call_command("relayalerts", "--once", stdout=stdout)
+        self.event.refresh_from_db()
+        self.assertTrue(self.event.published)
+
     def test_it_publishes_stale_events_again(self) -> None:
         self.event.published = now() - td(hours=2)
         self.event.save()
