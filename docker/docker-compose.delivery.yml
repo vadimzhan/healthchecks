@@ -1,0 +1,28 @@
+# Adds the delivery service to the standard installation. From the docker/ directory:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.delivery.yml up --build
+#
+# Required in .env: ALERT_DELIVERY_SECRET and DELIVERY_DB_PASSWORD (long random strings).
+# To roll back, set ALERT_DELIVERY_KINDS to an empty value. See reengineering/ROLLBACK.md
+include:
+    - path: ../services/delivery/docker-compose.yml
+      env_file: .env
+
+services:
+    web:
+        environment: &delivery
+            ALERT_DELIVERY_KINDS: ${ALERT_DELIVERY_KINDS-webhook,slack}
+            ALERT_DELIVERY_SECRET: ${ALERT_DELIVERY_SECRET:?set ALERT_DELIVERY_SECRET}
+            ALERT_DELIVERY_URL: http://delivery-api:8100
+    relay:
+        build:
+            context: ..
+            dockerfile: docker/Dockerfile
+        restart: always
+        env_file:
+            - .env
+        environment: *delivery
+        depends_on:
+            - web
+            - delivery-api
+        command: ./manage.py relayalerts --skip-checks
