@@ -18,3 +18,4 @@ B16,Expansion,Should,Move the other 23 HTTP integrations,Each has a characteriza
 B17,Expansion,Could,Move email,Delivery over SMTP has the same guarantees,4,6,10,Planned
 B18,Expansion,Should,Remove the old sending code of moved integrations,sendalerts only detects state changes,2,3,5,Planned
 B19,Expansion,Should,Replicated database for the service,Loss of one database node does not stop deliveries,3,5,9,Planned
+B20,Expansion,Should,Separate pool for receivers that have recently timed out,Hanging webhooks do not delay other webhooks by more than 10 s,2,3,5,Planned

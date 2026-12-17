@@ -1,0 +1,25 @@
+240 notifications, 10 crashes of the whole host (SIGKILL), receiver latency 1 s
+[legacy ] crash 1, 14 delivered
+[service] crash 1, 12 delivered
+[legacy ] crash 2, 38 delivered
+[service] crash 2, 42 delivered
+[legacy ] crash 3, 61 delivered
+[service] crash 3, 72 delivered
+[legacy ] crash 4, 76 delivered
+[service] crash 4, 90 delivered
+[legacy ] crash 5, 94 delivered
+[service] crash 5, 120 delivered
+[legacy ] crash 6, 115 delivered
+[service] crash 6, 135 delivered
+[legacy ] crash 7, 134 delivered
+[service] crash 7, 165 delivered
+[legacy ] crash 8, 164 delivered
+[service] crash 8, 192 delivered
+[legacy ] crash 9, 173 delivered
+[service] crash 9, 213 delivered
+[legacy ] crash 10, 188 delivered
+[service] crash 10, 229 delivered
+
+BEFORE   delivered 200/240, LOST 40, duplicates 0
+AFTER    delivered 240/240, LOST 0, duplicates 52
+

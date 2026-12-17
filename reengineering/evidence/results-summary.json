@@ -1,0 +1,284 @@
+[
+  {
+    "scenario": "crash",
+    "receiver_delay": 0.2,
+    "mode": "legacy",
+    "runs": 5,
+    "expected": 1200,
+    "lost": 43,
+    "lost_percent": 3.6,
+    "lost_min_max": [
+      3,
+      19
+    ],
+    "duplicates": 0,
+    "host_crashes": 47,
+    "lost_per_crash": 0.91,
+    "predicted_per_crash": 0.8,
+    "latency_webhook": {
+      "p50": 1.3,
+      "p95": 2.77,
+      "max": 3.8
+    }
+  },
+  {
+    "scenario": "crash",
+    "receiver_delay": 0.2,
+    "mode": "service",
+    "runs": 5,
+    "expected": 1200,
+    "lost": 0,
+    "lost_percent": 0.0,
+    "lost_min_max": [
+      0,
+      0
+    ],
+    "duplicates": 30,
+    "host_crashes": 47,
+    "lost_per_crash": 0.0,
+    "predicted_per_crash": 0.8,
+    "latency_webhook": {
+      "p50": 2.01,
+      "p95": 3.87,
+      "max": 28.2
+    }
+  },
+  {
+    "scenario": "crash",
+    "receiver_delay": 1.0,
+    "mode": "legacy",
+    "runs": 5,
+    "expected": 1200,
+    "lost": 207,
+    "lost_percent": 17.2,
+    "lost_min_max": [
+      32,
+      48
+    ],
+    "duplicates": 0,
+    "host_crashes": 47,
+    "lost_per_crash": 4.4,
+    "predicted_per_crash": 4.0,
+    "latency_webhook": {
+      "p50": 1.92,
+      "p95": 3.72,
+      "max": 4.6
+    }
+  },
+  {
+    "scenario": "crash",
+    "receiver_delay": 1.0,
+    "mode": "service",
+    "runs": 5,
+    "expected": 1200,
+    "lost": 0,
+    "lost_percent": 0.0,
+    "lost_min_max": [
+      0,
+      0
+    ],
+    "duplicates": 210,
+    "host_crashes": 47,
+    "lost_per_crash": 0.0,
+    "predicted_per_crash": 4.0,
+    "latency_webhook": {
+      "p50": 2.1,
+      "p95": 3.5,
+      "max": 4.42
+    }
+  },
+  {
+    "scenario": "crash",
+    "receiver_delay": 2.0,
+    "mode": "legacy",
+    "runs": 5,
+    "expected": 1200,
+    "lost": 389,
+    "lost_percent": 32.4,
+    "lost_min_max": [
+      61,
+      86
+    ],
+    "duplicates": 0,
+    "host_crashes": 47,
+    "lost_per_crash": 8.28,
+    "predicted_per_crash": 8.0,
+    "latency_webhook": {
+      "p50": 2.22,
+      "p95": 5.46,
+      "max": 6.27
+    }
+  },
+  {
+    "scenario": "crash",
+    "receiver_delay": 2.0,
+    "mode": "service",
+    "runs": 5,
+    "expected": 1200,
+    "lost": 0,
+    "lost_percent": 0.0,
+    "lost_min_max": [
+      0,
+      0
+    ],
+    "duplicates": 402,
+    "host_crashes": 47,
+    "lost_per_crash": 0.0,
+    "predicted_per_crash": 8.0,
+    "latency_webhook": {
+      "p50": 2.16,
+      "p95": 3.44,
+      "max": 4.06
+    }
+  },
+  {
+    "scenario": "outage",
+    "receiver_delay": 0.2,
+    "mode": "legacy",
+    "runs": 3,
+    "expected": 360,
+    "lost": 311,
+    "lost_percent": 86.4,
+    "lost_min_max": [
+      102,
+      105
+    ],
+    "duplicates": 0,
+    "host_crashes": 0,
+    "latency_webhook": {
+      "p50": 1.08,
+      "p95": 1.98,
+      "max": 2.12
+    }
+  },
+  {
+    "scenario": "outage",
+    "receiver_delay": 0.2,
+    "mode": "service",
+    "runs": 3,
+    "expected": 360,
+    "lost": 0,
+    "lost_percent": 0.0,
+    "lost_min_max": [
+      0,
+      0
+    ],
+    "duplicates": 0,
+    "host_crashes": 0,
+    "latency_webhook": {
+      "p50": 23.58,
+      "p95": 72.12,
+      "max": 77.62
+    }
+  },
+  {
+    "scenario": "rollback",
+    "receiver_delay": 0.2,
+    "mode": "service",
+    "runs": 3,
+    "expected": 480,
+    "lost": 0,
+    "lost_percent": 0.0,
+    "lost_min_max": [
+      0,
+      0
+    ],
+    "duplicates": 0,
+    "host_crashes": 0,
+    "latency_webhook": {
+      "p50": 2.3,
+      "p95": 18.57,
+      "max": 18.9
+    }
+  },
+  {
+    "scenario": "slow",
+    "receiver_delay": 0.2,
+    "mode": "legacy",
+    "runs": 3,
+    "expected": 240,
+    "lost": 0,
+    "lost_percent": 0.0,
+    "lost_min_max": [
+      0,
+      0
+    ],
+    "duplicates": 0,
+    "host_crashes": 0,
+    "latency_webhook": {
+      "p50": 171.74,
+      "p95": 179.37,
+      "max": 180.3
+    },
+    "latency_stays_in_monolith": {
+      "p50": 171.76,
+      "p95": 179.75,
+      "max": 180.73
+    }
+  },
+  {
+    "scenario": "slow",
+    "receiver_delay": 0.2,
+    "mode": "service",
+    "runs": 3,
+    "expected": 240,
+    "lost": 0,
+    "lost_percent": 0.0,
+    "lost_min_max": [
+      0,
+      0
+    ],
+    "duplicates": 0,
+    "host_crashes": 0,
+    "latency_webhook": {
+      "p50": 51.56,
+      "p95": 59.57,
+      "max": 60.55
+    },
+    "latency_stays_in_monolith": {
+      "p50": 1.21,
+      "p95": 2.13,
+      "max": 2.17
+    }
+  },
+  {
+    "scenario": "steady",
+    "receiver_delay": 0.2,
+    "mode": "legacy",
+    "runs": 3,
+    "expected": 720,
+    "lost": 0,
+    "lost_percent": 0.0,
+    "lost_min_max": [
+      0,
+      0
+    ],
+    "duplicates": 0,
+    "host_crashes": 0,
+    "latency_webhook": {
+      "p50": 1.15,
+      "p95": 2.04,
+      "max": 2.17
+    }
+  },
+  {
+    "scenario": "steady",
+    "receiver_delay": 0.2,
+    "mode": "service",
+    "runs": 3,
+    "expected": 720,
+    "lost": 0,
+    "lost_percent": 0.0,
+    "lost_min_max": [
+      0,
+      0
+    ],
+    "duplicates": 0,
+    "host_crashes": 0,
+    "latency_webhook": {
+      "p50": 1.67,
+      "p95": 2.67,
+      "max": 2.95
+    }
+  }
+]

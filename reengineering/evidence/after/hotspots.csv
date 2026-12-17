@@ -51,6 +51,7 @@ hc/integrations/sms/transport.py,57,3,12,6,47.4,36
 hc/integrations/whatsapp/transport.py,71,3,12,6,59.0,36
 hc/api/decorators.py,88,5,7,3,53.4,35
 hc/lib/badges.py,104,5,7,3,51.3,35
+hc/delivery/outbox.py,90,2,16,4,68.1,32
 hc/integrations/opsgenie/transport.py,59,3,10,8,46.2,30
 hc/accounts/management/commands/senddeletionscheduled.py,72,2,14,8,59.4,28
 hc/integrations/discord/views.py,73,3,9,8,45.8,27
@@ -75,7 +76,6 @@ hc/integrations/sms/views.py,49,3,6,5,60.1,18
 hc/integrations/webhook/views.py,46,3,6,5,55.6,18
 hc/integrations/whatsapp/views.py,47,3,6,5,60.6,18
 hc/lib/string.py,24,2,9,4,88.1,18
-hc/delivery/outbox.py,90,1,16,4,67.3,16
 hc/integrations/apprise/transport.py,25,3,5,5,59.0,15
 hc/logs/management/commands/sendlogs.py,24,5,3,3,60.6,15
 hc/accounts/backends.py,57,1,14,4,76.4,14
@@ -89,6 +89,7 @@ hc/integrations/mattermost/views.py,29,3,4,3,62.6,12
 hc/integrations/rocketchat/views.py,29,3,4,3,62.6,12
 hc/integrations/victorops/transport.py,29,3,4,3,72.0,12
 hc/api/management/commands/submitchallenge.py,31,2,5,4,60.7,10
+hc/delivery/apps.py,40,2,5,5,74.2,10
 hc/delivery/contract.py,59,1,10,4,67.3,10
 hc/delivery/management/commands/drainoutbox.py,53,1,9,6,52.7,9
 hc/front/management/commands/pygmentize.py,42,3,3,2,71.1,9
@@ -114,7 +115,6 @@ hc/lib/urls.py,15,3,2,1,71.6,6
 hc/front/templatetags/linemode.py,23,1,5,2,93.8,5
 hc/integrations/group/transport.py,16,1,5,5,82.4,5
 hc/api/urls.py,81,1,4,1,100.0,4
-hc/delivery/apps.py,33,1,4,4,77.4,4
 hc/integrations/email/forms.py,16,1,4,3,64.3,4
 hc/integrations/group/forms.py,16,1,4,3,100.0,4
 hc/integrations/ntfy/forms.py,38,4,1,1,100.0,4

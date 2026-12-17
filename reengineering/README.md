@@ -35,7 +35,10 @@ Documents: [decision record](ADR-001-delivery-service.md), [rollback procedure](
 
 ## Run it
 
-You need Python 3.12 and PostgreSQL 16.
+The short way: `reengineering/demo.sh` crashes the old and the new version side by side and prints what was lost (about 3 minutes).
+It needs Python 3.12, and Docker or a running PostgreSQL 16.
+
+Step by step:
 
 ```bash
 python3.12 -m venv .venv && . .venv/bin/activate
@@ -47,7 +50,7 @@ python manage.py test
 createdb delivery_test
 (cd services/delivery && TEST_DSN="dbname=delivery_test" python -m pytest)
 
-# Demonstration: the same 10 host crashes, about 2 minutes each
+# The experiments, one run at a time, about 2 minutes each
 git worktree add ../baseline 484ecda4
 cd reengineering/experiments
 python run.py --mode legacy  --repo ../../../baseline --scenario crash --delay 1 --wait 25

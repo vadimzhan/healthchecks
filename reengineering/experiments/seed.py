@@ -3,7 +3,7 @@
 import json
 import os
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import django
 
@@ -11,13 +11,13 @@ sys.path.insert(0, os.getcwd())
 os.environ["DJANGO_SETTINGS_MODULE"] = "hc.settings"
 django.setup()
 
-from django.contrib.auth.models import User  # noqa: E402
+from django.contrib.auth.models import User
 
-from hc.accounts.models import Project  # noqa: E402
-from hc.api.models import Channel, Check  # noqa: E402
+from hc.accounts.models import Project
+from hc.api.models import Channel, Check
 
 plan = json.load(sys.stdin)  # [{"at": seconds, "kind": ..., "path": ...}, ...]
-start = datetime.fromtimestamp(float(sys.argv[1]), timezone.utc)
+start = datetime.fromtimestamp(float(sys.argv[1]), UTC)
 receiver = sys.argv[2]
 hour = timedelta(hours=1)
 

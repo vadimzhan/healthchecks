@@ -25,10 +25,10 @@
       "p95": 8.9
     },
     "Expansion": {
-      "items": 4,
-      "mean": 26.5,
+      "items": 5,
+      "mean": 29.7,
       "sigma": 2.5,
-      "p95": 30.6
+      "p95": 33.9
     }
   },
   "estimate_prototype": {
@@ -38,16 +38,16 @@
     "p95": 30.8
   },
   "estimate_planned": {
-    "items": 8,
-    "mean": 37.2,
+    "items": 9,
+    "mean": 40.3,
     "sigma": 2.7,
-    "p95": 41.6
+    "p95": 44.8
   },
   "estimate_total": {
-    "items": 19,
-    "mean": 64.9,
+    "items": 20,
+    "mean": 68.1,
     "sigma": 3.3,
-    "p95": 70.3
+    "p95": 73.5
   },
   "schedule": [
     {

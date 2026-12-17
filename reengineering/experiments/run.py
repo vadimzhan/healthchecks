@@ -30,6 +30,8 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import psycopg
+
 HERE = Path(__file__).resolve().parent
 PY = sys.executable
 SECRET = "experiment"
@@ -159,11 +161,12 @@ class System:
         return r.stdout
 
 
-def psql(db: str, sql: str) -> str:
-    r = subprocess.run(["psql", "-Atqc", sql, db], text=True, capture_output=True)
-    if r.returncode:
-        raise RuntimeError(r.stderr)
-    return r.stdout.strip()
+def query(db: str, sql: str) -> int:
+    """Run one statement. Return the first column of the first row, if there is one."""
+
+    with psycopg.connect(dbname=db, autocommit=True) as conn:
+        cursor = conn.execute(sql)  # type: ignore[arg-type]
+        return cursor.fetchone()[0] if cursor.description else 0
 
 
 def run(args: argparse.Namespace) -> dict:
@@ -171,8 +174,8 @@ def run(args: argparse.Namespace) -> dict:
     delay_ms = int(args.delay * 1000)
     name = f"exp_{args.scenario}_{args.mode}_{delay_ms}_{args.seed}"
     for db in (name, f"{name}_svc"):
-        psql("postgres", f"DROP DATABASE IF EXISTS {db} WITH (FORCE)")
-        psql("postgres", f"CREATE DATABASE {db}")
+        query("postgres", f"DROP DATABASE IF EXISTS {db} WITH (FORCE)")
+        query("postgres", f"CREATE DATABASE {db}")
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -216,6 +219,9 @@ def run(args: argparse.Namespace) -> dict:
             time.sleep(max(0.0, start + t - time.time()))
             system.kill(list(system.commands))
             kills.append(round(time.time() - start, 2))
+            if args.progress:
+                n = len({i for _, _, i, status in receiver.hits if status == 200})
+                print(f"[{args.mode:7}] crash {len(kills)}, {n} delivered", flush=True)
             for proc in system.commands:
                 system.start(proc)
             t += rnd.uniform(4, 8)
@@ -249,7 +255,7 @@ def run(args: argparse.Namespace) -> dict:
             # Wait for late duplicates, and until all outcomes are reported back
             time.sleep(5)
             sql = "SELECT count(*) FROM delivery_outboxevent WHERE completed IS NULL"
-            if args.mode == "legacy" or psql(name, sql) == "0":
+            if args.mode == "legacy" or query(name, sql) == 0:
                 break
         time.sleep(1)
 
@@ -261,8 +267,8 @@ def run(args: argparse.Namespace) -> dict:
     first: dict[int, float] = {}
     for t, _, i in ok:
         first.setdefault(i, t - start - plan[i]["at"])
-    unprocessed = psql(name, "SELECT count(*) FROM api_flip WHERE processed IS NULL")
-    sending = psql(
+    unprocessed = query(name, "SELECT count(*) FROM api_flip WHERE processed IS NULL")
+    sending = query(
         name, "SELECT count(*) FROM api_notification WHERE error = 'Sending'"
     )
 
@@ -288,8 +294,8 @@ def run(args: argparse.Namespace) -> dict:
         "lost": len(expected - first.keys()),
         "duplicates": len(ok) - len(first),
         "host_crashes": len(kills),
-        "flips_unprocessed": int(unprocessed),
-        "notifications_stuck_in_sending": int(sending),
+        "flips_unprocessed": unprocessed,
+        "notifications_stuck_in_sending": sending,
         "latency_webhook": latency("/webhook"),
         "latency_stays_in_monolith": latency("/stays"),
         **extra,
@@ -309,6 +315,7 @@ def main() -> None:
     p.add_argument("--port", type=int, default=9000)
     p.add_argument("--delay", type=float, default=0.2, help="receiver latency, s")
     p.add_argument("--wait", type=float, default=150)
+    p.add_argument("--progress", action="store_true", help="print every crash")
     p.add_argument("--out", default="/tmp/experiments")
     args = p.parse_args()
     result = run(args)
