@@ -6,7 +6,12 @@ from typing import NoReturn
 from django.conf import settings
 
 from hc.api.models import Flip, Notification
-from hc.api.transports import HttpTransport, TransportError, get_ping_body
+from hc.api.transports import (
+    HttpTransport,
+    OutgoingRequest,
+    TransportError,
+    get_ping_body,
+)
 from hc.front.templatetags.hc_extras import absolute_site_logo_url
 from hc.lib import curl
 from hc.lib.date import format_duration, format_duration_for_sentence
@@ -98,6 +103,9 @@ class Slackalike(HttpTransport):
 
 
 class Slack(Slackalike):
+    # The same rules as in raise_for_response, in a machine-readable form
+    permanent_failures = ((404, None), (400, "invalid_token"))
+
     @classmethod
     def raise_for_response(cls, response: curl.Response) -> NoReturn:
         message = f"Received status code {response.status_code}"
@@ -119,8 +127,12 @@ class Slack(Slackalike):
 
         raise TransportError(message, permanent=permanent)
 
-    def notify(self, flip: Flip, notification: Notification) -> None:
+    def build_request(self, flip: Flip) -> OutgoingRequest:
         if not settings.SLACK_ENABLED:
             raise TransportError("Slack notifications are not enabled.")
 
-        self.post(self.channel.slack_webhook_url, json=self.payload(flip))
+        url = self.channel.slack_webhook_url
+        return OutgoingRequest("post", url, json=self.payload(flip))
+
+    def notify(self, flip: Flip, notification: Notification) -> None:
+        self.send_request(self.build_request(flip))
