@@ -15,7 +15,7 @@ class DeliveryConfig(AppConfig):
     name = "hc.delivery"
 
 
-@register()  # E001, E002
+@register()  # E001, E002, E003
 def settings_check(
     app_configs: Sequence[AppConfig] | None,
     databases: Sequence[str] | None,
@@ -36,6 +36,13 @@ def settings_check(
                 "ALERT_DELIVERY_SECRET is not set",
                 hint="Use the same random value here and in the delivery service",
                 id="hc.delivery.E002",
+            )
+        )
+    if not settings.ALERT_DELIVERY_URL.startswith(("http://", "https://")):
+        items.append(
+            Error(
+                "ALERT_DELIVERY_URL must start with http:// or https://",
+                id="hc.delivery.E003",
             )
         )
     return items

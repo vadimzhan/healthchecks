@@ -105,7 +105,8 @@ def publish(event: OutboxEvent) -> None:
         method="POST",
     )
     try:
-        with urllib.request.urlopen(req, timeout=5) as response:
+        # The URL comes from settings, and its scheme is checked in apps.py
+        with urllib.request.urlopen(req, timeout=5) as response:  # nosec B310
             if response.status not in (200, 202):
                 raise RelayError(f"Unexpected status code {response.status}")
     except urllib.error.HTTPError as e:

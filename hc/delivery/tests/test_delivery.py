@@ -322,6 +322,10 @@ class SettingsCheckTestCase(DeliveryTestCase):
     def test_it_requires_secret(self) -> None:
         self.assertEqual(settings_check(None, None)[0].id, "hc.delivery.E002")
 
+    @override_settings(ALERT_DELIVERY_URL="file:///etc/passwd")
+    def test_it_rejects_bad_url(self) -> None:
+        self.assertEqual(settings_check(None, None)[0].id, "hc.delivery.E003")
+
     def test_supported_kinds_can_render(self) -> None:
         from hc.api.transports import HttpTransport
 
