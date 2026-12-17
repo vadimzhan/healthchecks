@@ -1,0 +1,108 @@
+{
+  "estimate_by_epic": {
+    "Baseline": {
+      "items": 3,
+      "mean": 5.4,
+      "sigma": 0.8,
+      "p95": 6.7
+    },
+    "Extraction": {
+      "items": 5,
+      "mean": 16.2,
+      "sigma": 1.6,
+      "p95": 18.7
+    },
+    "Operations": {
+      "items": 4,
+      "mean": 9.3,
+      "sigma": 0.8,
+      "p95": 10.7
+    },
+    "Rollout": {
+      "items": 3,
+      "mean": 7.5,
+      "sigma": 0.9,
+      "p95": 8.9
+    },
+    "Expansion": {
+      "items": 4,
+      "mean": 26.5,
+      "sigma": 2.5,
+      "p95": 30.6
+    }
+  },
+  "estimate_prototype": {
+    "items": 11,
+    "mean": 27.8,
+    "sigma": 1.9,
+    "p95": 30.8
+  },
+  "estimate_planned": {
+    "items": 8,
+    "mean": 37.2,
+    "sigma": 2.7,
+    "p95": 41.6
+  },
+  "estimate_total": {
+    "items": 19,
+    "mean": 64.9,
+    "sigma": 3.3,
+    "p95": 70.3
+  },
+  "schedule": [
+    {
+      "phase": "Baseline",
+      "start": "2027-01-11",
+      "end": "2027-01-15",
+      "weeks": 1
+    },
+    {
+      "phase": "Extraction",
+      "start": "2027-01-18",
+      "end": "2027-02-05",
+      "weeks": 3
+    },
+    {
+      "phase": "Operations",
+      "start": "2027-02-08",
+      "end": "2027-02-19",
+      "weeks": 2
+    },
+    {
+      "phase": "Rollout",
+      "start": "2027-02-22",
+      "end": "2027-03-19",
+      "weeks": 4
+    },
+    {
+      "phase": "Expansion",
+      "start": "2027-03-22",
+      "end": "2027-04-23",
+      "weeks": 5
+    }
+  ],
+  "weights": {
+    "reliability": 0.3,
+    "isolation": 0.2,
+    "reversibility": 0.15,
+    "effort": 0.1,
+    "operations": 0.15,
+    "maintainability": 0.1
+  },
+  "scores": {
+    "A. Keep as is": 2.7,
+    "B. Mark the flip after sending": 3.3,
+    "C. Outbox and worker inside the monolith": 4.0,
+    "D. Outbox and a separate delivery service": 4.25,
+    "E. Delivery service with Kafka or RabbitMQ": 3.7,
+    "F. Rewrite the notification subsystem": 3.1
+  },
+  "wins_with_random_weights": {
+    "A. Keep as is": 0.0,
+    "B. Mark the flip after sending": 0.271,
+    "C. Outbox and worker inside the monolith": 0.16,
+    "D. Outbox and a separate delivery service": 0.569,
+    "E. Delivery service with Kafka or RabbitMQ": 0.0,
+    "F. Rewrite the notification subsystem": 0.0
+  }
+}

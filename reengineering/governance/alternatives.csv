@@ -1,0 +1,7 @@
+alternative,reliability,isolation,reversibility,effort,operations,maintainability
+A. Keep as is,1,1,5,5,5,2
+B. Mark the flip after sending,3,1,5,5,5,2
+C. Outbox and worker inside the monolith,5,3,4,3,4,4
+D. Outbox and a separate delivery service,5,5,4,3,3,4
+E. Delivery service with Kafka or RabbitMQ,5,5,3,2,1,4
+F. Rewrite the notification subsystem,4,4,1,1,3,4
