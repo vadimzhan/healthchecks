@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import time
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, NoReturn
 
 from django.template.loader import render_to_string
@@ -129,7 +130,47 @@ class RemovedTransport(Transport):
         return True
 
 
+@dataclass(frozen=True)
+class OutgoingRequest:
+    """A fully rendered HTTP request, ready to be sent.
+
+    Rendering needs the database (check, pings, project), sending does not.
+    Keeping the two apart lets us hand the sending over to another process.
+
+    """
+
+    method: str
+    url: str
+    headers: dict[str, str] = field(default_factory=dict)
+    data: bytes | None = None
+    json: Any = None
+
+
 class HttpTransport(Transport):
+    # Responses after which the endpoint will never work again, as
+    # (status code, exact response body or None for "any body") pairs.
+    permanent_failures: tuple[tuple[int, str | None], ...] = ()
+
+    def build_request(self, flip: Flip) -> OutgoingRequest:
+        """Render the notification, but do not send it.
+
+        Integrations that implement this method can be moved
+        to the delivery service (see hc.delivery).
+
+        """
+
+        raise NotImplementedError()
+
+    def send_request(self, req: OutgoingRequest, *, retry: bool = True) -> None:
+        self.request(
+            req.method,
+            req.url,
+            retry=retry,
+            data=req.data,
+            json=req.json,
+            headers=req.headers,
+        )
+
     @classmethod
     def raise_for_response(cls, response: curl.Response) -> NoReturn:
         # Subclasses can override this method to produce a more specific message.

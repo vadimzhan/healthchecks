@@ -1,0 +1,38 @@
+# The delivery service: API, worker, database.
+# On its own:            docker compose up --build --scale worker=2
+# With the monolith:     see docker/docker-compose.delivery.yml
+volumes:
+    delivery-db-data:
+
+x-service: &service
+    image: ${DELIVERY_IMAGE:-healthchecks-delivery}
+    build: .
+    restart: always
+    environment:
+        DELIVERY_DSN: host=delivery-db user=postgres password=${DELIVERY_DB_PASSWORD:?set DELIVERY_DB_PASSWORD} dbname=delivery
+        DELIVERY_SECRET: ${ALERT_DELIVERY_SECRET:?set ALERT_DELIVERY_SECRET}
+        DELIVERY_ALLOW_PRIVATE_IPS: ${INTEGRATIONS_ALLOW_PRIVATE_IPS:-False}
+    depends_on:
+        delivery-db:
+            condition: service_healthy
+
+services:
+    delivery-db:
+        image: postgres:16
+        restart: always
+        environment:
+            POSTGRES_DB: delivery
+            POSTGRES_PASSWORD: ${DELIVERY_DB_PASSWORD:?set DELIVERY_DB_PASSWORD}
+        volumes:
+            - delivery-db-data:/var/lib/postgresql/data
+        healthcheck:
+            test: pg_isready -U postgres -d delivery
+            interval: 2s
+            retries: 30
+    delivery-api:
+        <<: *service
+        ports:
+            - "127.0.0.1:8100:8100"
+    delivery-worker:
+        <<: *service
+        command: python -m delivery.worker

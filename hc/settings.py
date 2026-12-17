@@ -100,6 +100,7 @@ INSTALLED_APPS = (
     "django.contrib.staticfiles",
     "compressor",
     "hc.api",
+    "hc.delivery",
     "hc.front",
     "hc.logs",
     "hc.payments",
@@ -312,6 +313,15 @@ def immutable_file_test(path: Any, url: str) -> bool:
 
 
 WHITENOISE_IMMUTABLE_FILE_TEST = immutable_file_test
+
+# Delivery service (see reengineering/README.md).
+# A comma-separated list of integration kinds whose notifications are sent by the
+# delivery service, for example "webhook,slack". Empty: the monolith sends everything.
+ALERT_DELIVERY_KINDS = frozenset(
+    kind for kind in os.getenv("ALERT_DELIVERY_KINDS", "").split(",") if kind
+)
+ALERT_DELIVERY_URL = os.getenv("ALERT_DELIVERY_URL", "http://localhost:8100")
+ALERT_DELIVERY_SECRET = envsecret("ALERT_DELIVERY_SECRET", "")
 
 # SMTP credentials for sending email
 EMAIL_USE_VERIFICATION = envbool("EMAIL_USE_VERIFICATION", "True")

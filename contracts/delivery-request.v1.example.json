@@ -1,0 +1,27 @@
+{
+  "type": "alert.delivery.requested.v1",
+  "id": "6b1f3c1e-0a56-4c8b-9d5e-2f1f0c7f7a10",
+  "kind": "webhook",
+  "status": "down",
+  "ordering_key": "f618072a-7bde-4eee-af63-71a77c5723bc:2f4b1c9a-6d0e-4a3c-8a55-0a4d4c1f9b77",
+  "sequence": 1024,
+  "callback_url": "http://monolith.example.org/api/internal/deliveries/6b1f3c1e-0a56-4c8b-9d5e-2f1f0c7f7a10/result",
+  "request": {
+    "method": "post",
+    "url": "https://receiver.example.org/hook?check=Nightly%20backup",
+    "headers": {
+      "X-Token": "example-token"
+    },
+    "body": "Nightly backup is down"
+  },
+  "permanent_failures": [
+    {
+      "status": 404,
+      "body": null
+    },
+    {
+      "status": 400,
+      "body": "invalid_token"
+    }
+  ]
+}

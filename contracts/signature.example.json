@@ -1,0 +1,6 @@
+{
+  "secret": "contract-test-secret",
+  "timestamp": 1700000000,
+  "body": "{\"hello\": \"world\"}",
+  "signature": "9b5aa1e6783b6837c1564b0080da64036fa9e1a0ea74ee9bf0355cc6f768a117"
+}

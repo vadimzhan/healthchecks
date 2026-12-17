@@ -1,0 +1,21 @@
+id,epic,priority,item,acceptance,optimistic,likely,pessimistic,status
+B01,Baseline,Must,Recover the architecture and measure the baseline,Dependency graph and hotspots can be reproduced with one command,1,2,4,Prototype
+B02,Baseline,Must,Reproduce alert loss with fault injection,The experiment shows the loss on the unmodified v5.1,1,2,4,Prototype
+B03,Baseline,Must,Characterization test for both paths,Old and new path produce the same method URL and body,0.5,1,2,Prototype
+B04,Extraction,Must,Separate rendering from sending (webhook and slack),Existing tests pass without changes,1,2,3,Prototype
+B05,Extraction,Must,Transactional outbox and relay,Flip and events are committed together or not at all,2,3,6,Prototype
+B06,Extraction,Must,Delivery service with leases retries and dead letters,A killed worker does not lose a delivery,4,6,11,Prototype
+B07,Extraction,Must,Versioned contract with signatures,Both sides are tested against the same example files,1,2,4,Prototype
+B08,Extraction,Must,Report the outcome back to the monolith,The user sees the final status in the same place as before,1,2,4,Prototype
+B09,Operations,Must,CI pipeline with fault injection,The build fails if an alert is lost,1,2,4,Prototype
+B10,Operations,Should,Container image and compose files,The smoke test passes on the built image,1,2,3,Prototype
+B11,Operations,Must,Rollback command and drill,No alert is lost when the service is switched off,1,2,3,Prototype
+B12,Operations,Must,Dashboards and alerts for the outbox and dead letters,On-call is notified if the oldest event waits longer than 60 s,2,3,5,Planned
+B13,Rollout,Should,Canary by project,One project can be moved without the others,1,2,4,Planned
+B14,Rollout,Must,Load and soak test in staging,7 days at 2x production load with zero loss,2,3,5,Planned
+B15,Rollout,Must,Production rollout of webhook and slack,Success criteria hold for 14 days,1,2,4,Planned
+B16,Expansion,Should,Move the other 23 HTTP integrations,Each has a characterization test,7,11,19,Planned
+B17,Expansion,Could,Move email,Delivery over SMTP has the same guarantees,4,6,10,Planned
+B18,Expansion,Should,Remove the old sending code of moved integrations,sendalerts only detects state changes,2,3,5,Planned
+B19,Expansion,Should,Replicated database for the service,Loss of one database node does not stop deliveries,3,5,9,Planned
+B20,Expansion,Should,Separate pool for receivers that have recently timed out,Hanging webhooks do not delay other webhooks by more than 10 s,2,3,5,Planned

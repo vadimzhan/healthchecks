@@ -1,0 +1,10 @@
+id,category,risk,probability,impact,response,trigger,owner
+R1,Migration,A retried message arrives twice at the receiver,4,2,Stable Idempotency-Key header; documented for receivers,Share of duplicates above 1% in normal operation,Tech lead
+R2,Operations,The service or its database is down,3,4,Events wait in the outbox; relay backs off; rollback command,Oldest waiting event above 60 s,DevOps
+R3,Security,Credentials of customers leak from the outbox or the service,2,5,Payload erased after completion; signed requests; no payload in logs or errors,Payloads older than 1 day in either database,Tech lead
+R4,Compatibility,Receivers get a different request than before,2,4,Characterization test; same HTTP library and options,More dead letters than errors before the migration,Developer
+R5,Quality,A late DOWN arrives after a newer UP,3,3,Ordering key: one delivery at a time per check and channel,Any reordering in the test suite or staging,Developer
+R6,Security,The service is used to reach internal addresses (SSRF),2,5,Private addresses blocked at connection time; signature required,Blocked connection attempts in the log,DevOps
+R7,Schedule,Other integrations are harder to split than webhook and slack,3,3,Move one integration at a time; email is optional,Two integrations in a row exceed the pessimistic estimate,Project manager
+R8,Organization,A small team cannot support one more service,3,4,Keep the old path until B18; exit option is an in-process worker,More than 2 service incidents a month,Product owner
+R9,Upstream,The fork diverges from the open-source project,4,3,Small changes in existing files; merge upstream monthly,Merge conflicts in sendalerts.py or transports.py,Developer

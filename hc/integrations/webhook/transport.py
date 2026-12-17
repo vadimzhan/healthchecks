@@ -6,7 +6,12 @@ from urllib.parse import quote
 from django.conf import settings
 
 from hc.api.models import Flip, Notification
-from hc.api.transports import HttpTransport, TransportError, get_ping_body
+from hc.api.transports import (
+    HttpTransport,
+    OutgoingRequest,
+    TransportError,
+    get_ping_body,
+)
 from hc.lib.string import replace
 
 
@@ -66,7 +71,7 @@ class Webhook(HttpTransport):
         # If we don't have an URL then this is a no-op
         return not have_url
 
-    def notify(self, flip: Flip, notification: Notification) -> None:
+    def build_request(self, flip: Flip) -> OutgoingRequest:
         if not settings.WEBHOOKS_ENABLED:
             raise TransportError("Webhook notifications are not enabled.")
 
@@ -76,11 +81,6 @@ class Webhook(HttpTransport):
 
         method = spec.method.lower()
         url = self.prepare(spec.url, flip, urlencode=True)
-        retry = True
-        if notification.owner is None:
-            # This is a test notification.
-            # When sending a test notification, don't retry on failures.
-            retry = False
 
         body, body_bytes = spec.body, None
         if body and spec.method in ("POST", "PUT"):
@@ -93,4 +93,8 @@ class Webhook(HttpTransport):
             # Header lines must not contain CR or LF.
             headers[key] = self.prepare(value, flip, is_header=True)
 
-        self.request(method, url, retry=retry, data=body_bytes, headers=headers)
+        return OutgoingRequest(method, url, headers=headers, data=body_bytes)
+
+    def notify(self, flip: Flip, notification: Notification) -> None:
+        # When sending a test notification (owner is None), don't retry on failures.
+        self.send_request(self.build_request(flip), retry=notification.owner is not None)

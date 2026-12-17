@@ -1,0 +1,6 @@
+fastapi==0.168.2
+psycopg[binary]==3.3.10
+psycopg-pool==3.3.4
+pycurl==7.49.0
+pydantic==2.14.4
+uvicorn==0.58.0

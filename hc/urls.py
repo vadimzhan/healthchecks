@@ -17,6 +17,7 @@ urlpatterns = [
     path(f"{prefix}admin/", admin.site.urls),
     path(prefix, include("hc.accounts.urls")),
     path(prefix, include("hc.api.urls")),
+    path(prefix, include("hc.delivery.urls")),
     path(prefix, include("hc.front.urls")),
     path(prefix, include("hc.payments.urls")),
     path(prefix, include("hc.integrations.apprise.urls")),

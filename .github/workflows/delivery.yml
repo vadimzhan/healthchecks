@@ -1,0 +1,150 @@
+name: Delivery service
+
+on:
+    push:
+        branches: [master, "reengineering/**"]
+        tags: ["delivery-v*"]
+    pull_request:
+        branches: [master]
+
+permissions:
+    contents: read
+
+jobs:
+    monolith:
+        name: Monolith (outbox, types, regression)
+        runs-on: ubuntu-24.04
+        services:
+            postgres:
+                image: postgres:16
+                env:
+                    POSTGRES_HOST_AUTH_METHOD: trust
+                ports: ["5432:5432"]
+                options: >-
+                    --health-cmd pg_isready --health-interval 5s
+                    --health-timeout 5s --health-retries 10
+        env:
+            SECRET_KEY: dummy-key
+            DB: postgres
+            DB_HOST: localhost
+            DB_USER: postgres
+        steps:
+            - uses: actions/checkout@v6
+            - uses: actions/setup-python@v6
+              with:
+                  python-version: "3.12"
+                  cache: pip
+            - run: pip install -r requirements.txt -r requirements-dev.txt coverage
+            - name: Types
+              run: touch hc/local_settings.py && mypy --strict hc
+            - name: No missing migrations
+              run: python manage.py makemigrations --check --dry-run
+            - name: Full regression suite
+              run: coverage run --source=hc --omit='*/tests/*,*/migrations/*' manage.py test
+            - name: Coverage of the new code
+              run: coverage report --include='hc/delivery/*,hc/api/management/commands/sendalerts.py,hc/api/transports.py' --fail-under=80
+
+    service:
+        name: Service (lint, types, tests)
+        runs-on: ubuntu-24.04
+        services:
+            postgres:
+                image: postgres:16
+                env:
+                    POSTGRES_HOST_AUTH_METHOD: trust
+                    POSTGRES_DB: delivery_test
+                ports: ["5432:5432"]
+                options: >-
+                    --health-cmd pg_isready --health-interval 5s
+                    --health-timeout 5s --health-retries 10
+        env:
+            TEST_DSN: host=localhost user=postgres dbname=delivery_test
+        defaults:
+            run:
+                working-directory: services/delivery
+        steps:
+            - uses: actions/checkout@v6
+            - uses: actions/setup-python@v6
+              with:
+                  python-version: "3.12"
+                  cache: pip
+                  cache-dependency-path: services/delivery/requirements*.txt
+            - run: pip install -r requirements-dev.txt
+            - run: ruff check . && ruff format --check .
+            - run: mypy --strict delivery
+            - name: Tests, contract tests, coverage gate
+              run: coverage run -m pytest -q && coverage report
+
+    security:
+        name: Security checks
+        runs-on: ubuntu-24.04
+        steps:
+            - uses: actions/checkout@v6
+            - uses: actions/setup-python@v6
+              with:
+                  python-version: "3.12"
+            - run: pip install bandit pip-audit
+            - name: Static analysis of the new code
+              run: bandit -q -r hc/delivery services/delivery/delivery -x hc/delivery/tests -ll
+            - name: Known vulnerabilities in the dependencies of the service
+              run: pip-audit -r services/delivery/requirements.txt
+
+    faults:
+        name: Fault injection and rollback drill
+        runs-on: ubuntu-24.04
+        needs: [monolith, service]
+        services:
+            postgres:
+                image: postgres:16
+                env:
+                    POSTGRES_HOST_AUTH_METHOD: trust
+                ports: ["5432:5432"]
+                options: >-
+                    --health-cmd pg_isready --health-interval 5s
+                    --health-timeout 5s --health-retries 10
+        env:
+            PGHOST: localhost
+            PGPORT: 5432
+            PGUSER: postgres
+        steps:
+            - uses: actions/checkout@v6
+            - uses: actions/setup-python@v6
+              with:
+                  python-version: "3.12"
+            - run: pip install -r requirements.txt -r services/delivery/requirements.txt
+            - name: Host crashes, no alert may be lost
+              run: python reengineering/experiments/run.py --mode service --repo . --scenario crash --delay 1 --out out
+            - name: Rollback drill, no alert may be lost
+              run: python reengineering/experiments/run.py --mode service --repo . --scenario rollback --out out
+            - run: python reengineering/experiments/check.py out/results.jsonl
+            - uses: actions/upload-artifact@v5
+              if: always()
+              with:
+                  name: fault-injection
+                  path: out
+
+    image:
+        name: Container image
+        runs-on: ubuntu-24.04
+        needs: [service, security]
+        permissions:
+            contents: read
+            packages: write
+        env:
+            IMAGE: ghcr.io/${{ github.repository_owner }}/healthchecks-delivery
+        steps:
+            - uses: actions/checkout@v6
+            - run: docker build -t "$IMAGE:${{ github.sha }}" services/delivery
+            - name: Smoke test
+              env:
+                  DELIVERY_IMAGE: ${{ env.IMAGE }}:${{ github.sha }}
+                  ALERT_DELIVERY_SECRET: smoke-test
+                  DELIVERY_DB_PASSWORD: smoke-test
+              run: services/delivery/smoke-test.sh
+            - name: Release, only for tags
+              if: startsWith(github.ref, 'refs/tags/delivery-v')
+              run: |
+                  echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+                  VERSION="${GITHUB_REF_NAME#delivery-v}"
+                  docker tag "$IMAGE:${{ github.sha }}" "$IMAGE:$VERSION"
+                  docker push "$IMAGE:$VERSION"
