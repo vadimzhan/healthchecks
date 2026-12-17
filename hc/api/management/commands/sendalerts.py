@@ -12,10 +12,11 @@ from typing import Any
 
 from django.conf import settings
 from django.core.management.base import BaseCommand
-from django.db import close_old_connections, connection
+from django.db import close_old_connections, connection, transaction
 from django.utils.timezone import now
 
 from hc.api.models import Check, Flip
+from hc.delivery import outbox
 from hc.lib.statsd import statsd
 
 logger = logging.getLogger("hc")
@@ -32,7 +33,7 @@ def notify(flip: Flip) -> str | None:
     # Set or clear dates for followup nags
     check = flip.owner
     check.project.update_next_nag_dates()
-    channels = flip.select_channels()
+    channels = [ch for ch in flip.select_channels() if not outbox.is_extracted(ch)]
     if not channels:
         return None
 
@@ -107,9 +108,14 @@ class Command(BaseCommand):
             self.seats.release()
             return False  # No work found, main thread should wait a bit
 
-        # Mark the flip as processed:
-        q = Flip.objects.filter(id=flip.id, processed=None)
-        num_updated = q.update(processed=now())
+        # Mark the flip as processed and, in the same transaction, save the
+        # notifications that the delivery service will send:
+        with transaction.atomic():
+            q = Flip.objects.filter(id=flip.id, processed=None)
+            num_updated = q.update(processed=now())
+            if num_updated == 1:
+                outbox.enqueue(flip)
+
         if num_updated != 1:
             self.seats.release()
             # Nothing got updated: another sendalerts process got there first.
